@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tawakkal Goat Farm</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#1a7a4a;--green-light:#e8f5ee;--green-mid:#2d9d5f;--amber:#d97706;--amber-light:#fef3c7;--red:#dc2626;--red-light:#fee2e2;--blue:#2563eb;--blue-light:#dbeafe;--bg:#f7f8f5;--white:#ffffff;--text:#111827;--muted:#6b7280;--border:#e5e7eb;--sidebar:220px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+.sidebar{width:var(--sidebar);min-height:100vh;background:var(--white);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow-y:auto;}
+.sidebar-logo{padding:18px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;border-radius:8px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.logo-text{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;line-height:1.3;}
+.logo-sub{font-size:11px;color:var(--muted);}
+.sidebar-nav{flex:1;padding:10px 8px;display:flex;flex-direction:column;gap:2px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;border:none;background:none;color:var(--muted);font-size:13px;font-weight:500;text-align:left;width:100%;transition:.15s;cursor:pointer;}
+.nav-item:hover{background:var(--bg);color:var(--text);}
+.nav-item.active{background:var(--green-light);color:var(--green);font-weight:600;}
+.nav-icon{font-size:15px;width:18px;text-align:center;}
+.sidebar-footer{padding:10px 14px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);line-height:1.5;}
+.main{margin-left:var(--sidebar);flex:1;}
+.page{display:none;padding:28px 30px;min-height:100vh;}
+.page.active{display:block;}
+.page-hdr{margin-bottom:22px;}
+.page-hdr h1{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;}
+.page-hdr p{color:var(--muted);font-size:13px;margin-top:3px;}
+.page-hdr-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap;}
+.page-hdr-row .page-hdr{margin-bottom:0;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.stat-lbl{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
+.stat-val{font-size:26px;font-weight:700;font-family:'Space Grotesk',sans-serif;}
+.stat-val.g{color:var(--green);}.stat-val.a{color:var(--amber);}.stat-val.r{color:var(--red);}.stat-val.b{color:var(--blue);}
+.table-wrap{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:20px;}
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap;}
+table{width:100%;border-collapse:collapse;}
+thead th{background:var(--bg);padding:9px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border);}
+tbody tr{border-bottom:1px solid var(--border);}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#fafaf9;}
+tbody td{padding:11px 14px;font-size:13px;vertical-align:middle;}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;}
+.bg{background:var(--green-light);color:var(--green);}
+.ba{background:var(--amber-light);color:var(--amber);}
+.br{background:var(--red-light);color:var(--red);}
+.bb{background:var(--blue-light);color:var(--blue);}
+.bgr{background:#f3f4f6;color:var(--muted);}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:none;font-size:13px;font-weight:600;transition:.15s;cursor:pointer;}
+.btn-p{background:var(--green);color:#fff;}.btn-p:hover{background:var(--green-mid);}
+.btn-s{background:var(--white);color:var(--text);border:1px solid var(--border);}.btn-s:hover{background:var(--bg);}
+.btn-d{background:var(--red-light);color:var(--red);border:none;}
+.btn-sm{padding:4px 10px;font-size:11px;}
+.inp{width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:13px;background:var(--white);}
+.inp:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(26,122,74,.1);}
+.lbl{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:5px;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--white);border-radius:14px;padding:24px;width:min(500px,95vw);max-height:90vh;overflow-y:auto;}
+.modal h2{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;margin-bottom:18px;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fgrid .full{grid-column:1/-1;}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;}
+.tgl-grp{display:flex;gap:8px;}
+.tgl{padding:7px 16px;border-radius:6px;border:1px solid var(--border);background:var(--white);font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;}
+.tgl.on{background:var(--text);color:#fff;border-color:var(--text);}
+.tag-preview{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;color:var(--green);margin-top:6px;}
+.ftab-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.ftab{padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--white);font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;}
+.ftab.on{background:var(--text);color:#fff;border-color:var(--text);}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px;}
+.widget{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.widget h3{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;}
+.wrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.wrow:last-child{border-bottom:none;}
+.hero-bar{background:linear-gradient(135deg,#1a7a4a 0%,#0f5c36 100%);color:#fff;border-radius:10px;padding:18px 22px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.hero-bar h2{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;}
+.hero-bar p{font-size:12px;opacity:.85;margin-top:3px;}
+.goat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;}
+.gcard{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.gcard img{width:100%;height:140px;object-fit:cover;display:block;background:var(--bg);}
+.gcard-body{padding:10px 12px;}
+.gcard-tag{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;}
+.gcard-name{font-size:12px;color:var(--muted);margin-top:2px;}
+.empty-msg{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px;}
+.overdue-r{color:var(--red);font-weight:600;font-size:12px;}
+.overdue-a{color:var(--amber);font-weight:600;font-size:12px;}
+.overdue-g{color:var(--green);font-weight:600;font-size:12px;}
+.mob-btn{display:none;position:fixed;top:12px;left:12px;z-index:300;background:var(--green);color:#fff;border:none;border-radius:8px;padding:8px 11px;font-size:17px;cursor:pointer;}
+.tag-badge{display:inline-flex;align-items:center;justify-content:center;width:34px;height:22px;border-radius:5px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:11px;flex-shrink:0;}
+.tag-badge.f{background:var(--green-light);color:var(--green);}
+.tag-badge.m{background:var(--blue-light);color:var(--blue);}
+.photo-pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.photo-pick img{width:44px;height:44px;border-radius:8px;object-fit:cover;cursor:pointer;border:2px solid transparent;opacity:.6;transition:.15s;}
+.photo-pick img:hover{opacity:1;}
+.photo-pick img.sel{border-color:var(--green);opacity:1;}
+@media(max-width:768px){
+  .mob-btn{display:block;}
+  .sidebar{transform:translateX(-100%);transition:.25s;}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .page{padding:16px;padding-top:56px;}
+  .dash-grid{grid-template-columns:1fr;}
+  .fgrid{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<button class="mob-btn" id="mob-btn" onclick="toggleSidebar()">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🐐</div>
+    <div><div class="logo-text">Tawakkal</div><div class="logo-sub">Goat Farm</div></div>
+  </div>
+  <nav class="sidebar-nav" id="sidebar-nav">
+    <button class="nav-item" data-page="dashboard"><span class="nav-icon">📊</span>Dashboard</button>
+    <button class="nav-item" data-page="animals"><span class="nav-icon">🐐</span>Animals</button>
+    <button class="nav-item" data-page="kids"><span class="nav-icon">🍼</span>Kids</button>
+    <button class="nav-item" data-page="does"><span class="nav-icon">♀️</span>Does</button>
+    <button class="nav-item" data-page="breeding"><span class="nav-icon">🔗</span>Breeding</button>
+    <button class="nav-item" data-page="kidding"><span class="nav-icon">🎉</span>Kidding</button>
+    <button class="nav-item" data-page="weights"><span class="nav-icon">⚖️</span>Weights</button>
+    <button class="nav-item" data-page="treatments"><span class="nav-icon">💉</span>Treatments</button>
+    <button class="nav-item" data-page="gallery"><span class="nav-icon">📸</span>Gallery</button>
+  </nav>
+  <div class="sidebar-footer">💾 All data saved in this browser<br>Works offline · Free hosting</div>
+</aside>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="page" id="page-dashboard">
+  <div class="hero-bar">
+    <div>
+      <h2>🐐 Tawakkal Goat Farm</h2>
+      <p id="dash-greet">Loading...</p>
+    </div>
+    <div style="display:flex;">
+      <img src="https://images.unsplash.com/photo-1524024973431-2ad916746881?w=80&q=70" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.6);" alt="goat">
+      <img src="https://images.unsplash.com/photo-1598493698890-98b0f9aca0f0?w=80&q=70" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.6);margin-left:-10px;" alt="goat">
+      <img src="https://images.unsplash.com/photo-1551884170-09fb70a3a2ed?w=80&q=70" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.6);margin-left:-10px;" alt="goat">
+    </div>
+  </div>
+  <div class="stat-grid" id="dash-stats"></div>
+  <div class="dash-grid">
+    <div class="widget"><h3>⚠ Needs Attention</h3><div id="dash-attn"></div></div>
+    <div class="widget"><h3>🤰 Upcoming Kidding</h3><div id="dash-upcoming"></div></div>
+    <div class="widget"><h3>📋 Herd Summary</h3><div id="dash-summary"></div></div>
+    <div class="widget"><h3>💉 Treatment Alerts</h3><div id="dash-treat-alert"></div></div>
+  </div>
+</div>
+
+<!-- ANIMALS -->
+<div class="page" id="page-animals">
+  <div class="page-hdr-row">
+    <div class="page-hdr"><h1>Animals</h1><p>All registered goats — Males tagged M01, M02... · Females tagged F01, F02...</p></div>
+    <button class="btn btn-p" onclick="openModal('m-animal')">+ Add Animal</button>
+  </div>
+  <div class="table-wrap">
+    <div class="table-toolbar">
+      <input class="inp" style="width:200px;" placeholder="Search tag or name..." oninput="renderAnimals(this.value)" id="animal-search">
+      <div class="ftab-row" style="margin:0;" id="animal-sex-tabs">
+        <button class="ftab on" onclick="setAnimalSex('all',this)">All</button>
+        <button class="ftab" onclick="setAnimalSex('female',this)">♀ Does (F)</button>
+        <button class="ftab" onclick="setAnimalSex('male',this)">♂ Bucks (M)</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+    <table><thead><tr><th>Tag</th><th>Photo</th><th>Name</th><th>Sex</th><th>Birth Date</th><th>Age</th><th>Breed</th><th>Status</th><th></th></tr></thead>
+    <tbody id="animals-body"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- KIDS -->
+<div class="page" id="page-kids">
+  <div class="page-hdr"><h1>Kids</h1><p>Animals under 12 months</p></div>
+  <div class="table-wrap">
+    <div style="overflow-x:auto;">
+    <table><thead><tr><th>Tag</th><th>Name</th><th>Sex</th><th>Born</th><th>Age</th><th>Mother</th><th>Last Weight</th><th>ADG (g/d)</th></tr></thead>
+    <tbody id="kids-body"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- DOES -->
+<div class="page" id="page-does">
+  <div class="page-hdr"><h1>Does</h1><p>Reproductive performance — mature does (≥12 months)</p></div>
+  <div class="stat-grid" id="does-stats"></div>
+  <div class="table-wrap">
+    <div style="overflow-x:auto;">
+    <table><thead><tr><th>Doe</th><th>Litters</th><th>Kids (alive/SB)</th><th>Last Kidded</th><th>Status</th></tr></thead>
+    <tbody id="does-body"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- BREEDING -->
+<div class="page" id="page-breeding">
+  <div class="page-hdr-row">
+    <div class="page-hdr"><h1>Breeding</h1><p>Service events and pregnancy confirmations</p></div>
+    <button class="btn btn-p" onclick="openModal('m-breeding')">+ Add Record</button>
+  </div>
+  <div class="ftab-row" id="breed-filter-tabs">
+    <button class="ftab on" onclick="setBreedFilter('all',this)">All</button>
+    <button class="ftab" onclick="setBreedFilter('Unconfirmed',this)">Pending</button>
+    <button class="ftab" onclick="setBreedFilter('Confirmed',this)">Confirmed</button>
+    <button class="ftab" onclick="setBreedFilter('Not pregnant',this)">Not Pregnant</button>
+  </div>
+  <div class="table-wrap">
+    <div style="overflow-x:auto;">
+    <table><thead><tr><th>Doe</th><th>Buck</th><th>Service Date</th><th>Method</th><th>Status</th><th>Expected Kidding</th><th></th></tr></thead>
+    <tbody id="breed-body"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- KIDDING -->
+<div class="page" id="page-kidding">
+  <div class="page-hdr-row">
+    <div class="page-hdr"><h1>Kidding</h1><p>Record birth events</p></div>
+    <button class="btn btn-p" onclick="openModal('m-kidding')">+ Record Kidding</button>
+  </div>
+  <div class="table-wrap">
+    <div style="overflow-x:auto;">
+    <table><thead><tr><th>Date</th><th>Mother</th><th>Kids Born</th><th>Stillborn</th><th>Assistance</th><th>Notes</th><th></th></tr></thead>
+    <tbody id="kidding-body"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- WEIGHTS -->
+<div class="page" id="page-weights">
+  <div class="page-hdr-row">
+    <div class="page-hdr"><h1>Weight Entry</h1><p>Batch entry for kids under 12 months</p></div>
+    <button class="btn btn-p" onclick="saveWeights()">💾 Save All Weights</button>
+  </div>
+  <div class="table-wrap">
+    <div class="table-toolbar">
+      <span style="font-size:13px;color:var(--muted);" id="wt-count"></span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <label style="font-size:12px;color:var(--muted);">Date:</label>
+        <input type="date" class="inp" style="width:160px;" id="wt-date">
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+    <table><thead><tr><th>Tag</th><th>Name</th><th>Age</th><th>Last Weight</th><th>Last Weighed</th><th>New Weight (kg)</th><th>Preview Gain</th></tr></thead>
+    <tbody id="weights-body"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- TREATMENTS -->
+<div class="page" id="page-treatments">
+  <div class="page-hdr-row">
+    <div class="page-hdr"><h1>Treatments</h1><p>Record treatments for kids under 12 months</p></div>
+    <button class="btn btn-p" onclick="saveTreatments()">💾 Save Treatments</button>
+  </div>
+  <div class="ftab-row" id="treat-type-tabs">
+    <button class="ftab on" onclick="setTreatType('Deworming Oral',this)">Deworming Oral</button>
+    <button class="ftab" onclick="setTreatType('Deworming Skin',this)">Deworming Skin</button>
+    <button class="ftab" onclick="setTreatType('Ticks Spray',this)">Ticks Spray</button>
+    <button class="ftab" onclick="setTreatType('Toltrazuril',this)">Toltrazuril</button>
+  </div>
+  <div class="table-wrap">
+    <div class="table-toolbar">
+      <span id="treat-proto-info" style="font-size:12px;color:var(--muted);"></span>
+      <button class="btn btn-s btn-sm" onclick="selectAllTreat()">Select All</button>
+    </div>
+    <div id="treat-list"></div>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<div class="page" id="page-gallery">
+  <div class="page-hdr"><h1>Gallery 📸</h1><p>Your goats with photos</p></div>
+  <div class="goat-grid" id="gallery-grid"></div>
+</div>
+
+</main>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Add Animal -->
+<div class="modal-bg" id="m-animal" onclick="bgClose(event,'m-animal')">
+  <div class="modal">
+    <h2>➕ Add Animal</h2>
+    <div class="fgrid">
+      <div>
+        <label class="lbl">Tag (auto-generated)</label>
+        <input class="inp" id="a-tag" placeholder="Auto-filled" readonly style="background:var(--bg);font-weight:700;color:var(--green);">
+      </div>
+      <div><label class="lbl">Name</label><input class="inp" id="a-name" placeholder="Optional"></div>
+      <div class="full">
+        <label class="lbl">Sex</label>
+        <div class="tgl-grp">
+          <button type="button" class="tgl on" onclick="setASex('female',this)">♀ Female (F)</button>
+          <button type="button" class="tgl" onclick="setASex('male',this)">♂ Male (M)</button>
+        </div>
+        <input type="hidden" id="a-sex" value="female">
+      </div>
+      <div><label class="lbl">Birth Date</label><input type="date" class="inp" id="a-birth"></div>
+      <div><label class="lbl">Breed</label><input class="inp" id="a-breed" placeholder="e.g. Beetal, Teddi"></div>
+      <div class="full"><label class="lbl">Status</label>
+        <select class="inp" id="a-status"><option>Active</option><option>Sold</option><option>Deceased</option></select>
+      </div>
+      <div class="full">
+        <label class="lbl">Photo</label>
+        <div class="photo-pick" id="a-photo-pick"></div>
+        <input type="hidden" id="a-photo" value="">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-s" onclick="closeModals()">Cancel</button>
+      <button type="button" class="btn btn-p" onclick="saveAnimal()">Save Animal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Breeding -->
+<div class="modal-bg" id="m-breeding" onclick="bgClose(event,'m-breeding')">
+  <div class="modal">
+    <h2>🔗 Add Breeding Record</h2>
+    <div class="fgrid">
+      <div><label class="lbl">Doe Tag</label><input class="inp" id="b-doe" placeholder="e.g. F01" list="dl-does"></div>
+      <div><label class="lbl">Buck Tag</label><input class="inp" id="b-buck" placeholder="e.g. M01" list="dl-bucks"></div>
+      <datalist id="dl-does"></datalist>
+      <datalist id="dl-bucks"></datalist>
+      <div><label class="lbl">Service Date</label><input type="date" class="inp" id="b-date"></div>
+      <div><label class="lbl">Method</label>
+        <select class="inp" id="b-method"><option>Natural</option><option>AI</option></select>
+      </div>
+      <div class="full"><label class="lbl">Status</label>
+        <select class="inp" id="b-status"><option>Unconfirmed</option><option>Confirmed</option><option>Not pregnant</option></select>
+      </div>
+      <div><label class="lbl">Ultrasound Date</label><input type="date" class="inp" id="b-ultra"></div>
+      <div><label class="lbl">Expected Kidding</label><input type="date" class="inp" id="b-expect"></div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-s" onclick="closeModals()">Cancel</button>
+      <button type="button" class="btn btn-p" onclick="saveBreeding()">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- Kidding -->
+<div class="modal-bg" id="m-kidding" onclick="bgClose(event,'m-kidding')">
+  <div class="modal">
+    <h2>🎉 Record Kidding</h2>
+    <div class="fgrid">
+      <div><label class="lbl">Mother (Doe Tag)</label><input class="inp" id="k-mom" placeholder="e.g. F01" list="dl-does2"></div>
+      <datalist id="dl-does2"></datalist>
+      <div><label class="lbl">Kidding Date</label><input type="date" class="inp" id="k-date"></div>
+      <div><label class="lbl">Stillborn</label><input type="number" class="inp" id="k-sb" value="0" min="0"></div>
+      <div><label class="lbl">Assistance</label>
+        <select class="inp" id="k-assist"><option>No</option><option>Yes</option></select>
+      </div>
+      <div class="full"><label class="lbl">Notes</label><input class="inp" id="k-notes" placeholder="Optional"></div>
+    </div>
+    <div style="margin-top:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <b style="font-size:13px;">Kids Born</b>
+        <button type="button" class="btn btn-s btn-sm" onclick="addKidRow()">+ Add Kid</button>
+      </div>
+      <div id="kid-rows"></div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-s" onclick="closeModals()">Cancel</button>
+      <button type="button" class="btn btn-p" onclick="saveKidding()">Save Kidding</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== GOAT PHOTOS (free, hotlinkable Unsplash images) =====
+var GOAT_PICS = [
+  'https://images.unsplash.com/photo-1524024973431-2ad916746881?w=400&q=75',
+  'https://images.unsplash.com/photo-1598493698890-98b0f9aca0f0?w=400&q=75',
+  'https://images.unsplash.com/photo-1551884170-09fb70a3a2ed?w=400&q=75',
+  'https://images.unsplash.com/photo-1560348289-9c4e8b3de5e3?w=400&q=75',
+  'https://images.unsplash.com/photo-1573160813952-b9657e4c7cb0?w=400&q=75',
+  'https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=400&q=75',
+  'https://images.unsplash.com/photo-1485637701894-09ad422f6de6?w=400&q=75',
+  'https://images.unsplash.com/photo-1548681528-6a5c45b66063?w=400&q=75',
+  'https://images.unsplash.com/photo-1584467735815-f778f274e296?w=400&q=75',
+  'https://images.unsplash.com/photo-1583512603808-db9f04cd1f87?w=400&q=75',
+  'https://images.unsplash.com/photo-1596733430284-f7437764b1a9?w=400&q=75',
+  'https://images.unsplash.com/photo-1591025207163-942350e47db2?w=400&q=75'
+];
+
+// ===== DATA =====
+var DB = {
+  get: function(k) {
+    try { return JSON.parse(localStorage.getItem('tgf_' + k) || '[]'); } catch(e) { return []; }
+  },
+  set: function(k, v) {
+    localStorage.setItem('tgf_' + k, JSON.stringify(v));
+  },
+  nextTag: function(sex) {
+    var prefix = (sex === 'male') ? 'M' : 'F';
+    var existing = DB.get('animals').filter(function(a){ return a.tag && a.tag.startsWith(prefix); });
+    var nums = existing.map(function(a){ return parseInt(a.tag.slice(1)) || 0; });
+    var next = nums.length ? Math.max.apply(null, nums) + 1 : 1;
+    return prefix + (next < 10 ? '0' + next : '' + next);
+  }
+};
+
+function seedDemo() {
+  if (DB.get('animals').length > 0) return;
+  DB.set('animals', [
+    {id:1,tag:'F01',name:'Gulabi',sex:'female',birth:'2022-03-10',breed:'Beetal',status:'Active',photo:GOAT_PICS[0]},
+    {id:2,tag:'F02',name:'Kali',sex:'female',birth:'2022-05-20',breed:'Teddi',status:'Active',photo:GOAT_PICS[1]},
+    {id:3,tag:'F03',name:'Safeda',sex:'female',birth:'2021-08-15',breed:'Beetal',status:'Active',photo:GOAT_PICS[2]},
+    {id:4,tag:'F04',name:'Champa',sex:'female',birth:'2023-01-05',breed:'Barbari',status:'Active',photo:GOAT_PICS[3]},
+    {id:5,tag:'F05',name:'Rani',sex:'female',birth:'2021-11-22',breed:'Beetal',status:'Active',photo:GOAT_PICS[4]},
+    {id:6,tag:'M01',name:'Sultan',sex:'male',birth:'2021-06-01',breed:'Beetal',status:'Active',photo:GOAT_PICS[5]},
+    {id:7,tag:'M02',name:'Makhan',sex:'male',birth:'2022-02-14',breed:'Teddi',status:'Active',photo:GOAT_PICS[6]},
+    {id:8,tag:'F06',name:'Meena',sex:'female',birth:'2023-06-10',breed:'Teddi',status:'Active',photo:GOAT_PICS[7]},
+    {id:9,tag:'F07',name:'Laila',sex:'female',birth:'2022-09-01',breed:'Beetal',status:'Active',photo:GOAT_PICS[8]},
+    {id:10,tag:'F08',name:'Sona',sex:'female',birth:'2024-02-15',breed:'Barbari',status:'Active',photo:GOAT_PICS[9]},
+    {id:11,tag:'M03',name:'Badal',sex:'male',birth:'2024-03-20',breed:'Beetal',status:'Active',photo:GOAT_PICS[10]},
+    {id:12,tag:'F09',name:'Peeli',sex:'female',birth:'2024-04-05',breed:'Teddi',status:'Active',photo:GOAT_PICS[11]}
+  ]);
+  DB.set('breeding', [
+    {id:1,doe:'F01',buck:'M01',serviceDate:'2026-02-15',method:'Natural',status:'Confirmed',ultra:'2026-04-19',expect:'2026-07-14'},
+    {id:2,doe:'F02',buck:'M02',serviceDate:'2026-04-26',method:'Natural',status:'Unconfirmed',ultra:'',expect:''},
+    {id:3,doe:'F03',buck:'M01',serviceDate:'2026-02-15',method:'Natural',status:'Confirmed',ultra:'2026-04-19',expect:'2026-07-14'}
+  ]);
+  DB.set('kidding', [
+    {id:1,mother:'F05',date:'2026-05-03',sb:0,assist:'No',notes:'',kids:[{tag:'F10',name:'Choti',sex:'female',bw:2.8}]},
+    {id:2,mother:'F07',date:'2026-04-14',sb:0,assist:'No',notes:'',kids:[{tag:'M04',name:'',sex:'male',bw:3.1}]}
+  ]);
+  DB.set('weights', [
+    {id:1,aid:10,w:8,date:'2026-05-15'},{id:2,aid:10,w:10,date:'2026-06-10'},
+    {id:3,aid:11,w:12,date:'2026-05-20'},{id:4,aid:11,w:15,date:'2026-06-15'},
+    {id:5,aid:12,w:7,date:'2026-05-25'},{id:6,aid:12,w:9,date:'2026-06-18'}
+  ]);
+  DB.set('treatments', [
+    {id:1,aid:10,type:'Deworming Oral',date:'2026-04-21'},
+    {id:2,aid:11,type:'Deworming Oral',date:'2026-04-21'},
+    {id:3,aid:12,type:'Deworming Oral',date:'2026-04-21'},
+    {id:4,aid:10,type:'Ticks Spray',date:'2026-05-01'}
+  ]);
+}
+
+// ===== HELPERS =====
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function daysAgo(d) { if(!d) return null; return Math.floor((Date.now() - new Date(d)) / 86400000); }
+function daysUntil(d) { if(!d) return null; return Math.floor((new Date(d) - Date.now()) / 86400000); }
+function ageMonths(b) { if(!b) return 999; return Math.floor((Date.now() - new Date(b)) / (86400000 * 30.44)); }
+function ageDays(b) { if(!b) return 0; return Math.floor((Date.now() - new Date(b)) / 86400000); }
+function getAnimal(tag) { return DB.get('animals').find(function(a){ return a.tag === tag; }) || {name:'',tag:tag}; }
+function photoFor(a, idx) { return a.photo || GOAT_PICS[idx % GOAT_PICS.length]; }
+
+// ===== NAVIGATION =====
+var currentPage = '';
+function nav(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+  var btn = document.querySelector('.nav-item[data-page="' + page + '"]');
+  if (btn) btn.classList.add('active');
+  var renders = {
+    dashboard: renderDashboard,
+    animals: function(){ renderAnimals(''); },
+    kids: renderKids,
+    does: renderDoes,
+    breeding: renderBreeding,
+    kidding: renderKiddingPage,
+    weights: renderWeights,
+    treatments: renderTreatments,
+    gallery: renderGallery
+  };
+  if (renders[page]) renders[page]();
+  if (window.innerWidth < 768) document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.nav-item').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      nav(this.getAttribute('data-page'));
+    });
+  });
+  seedDemo();
+  nav('dashboard');
+});
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  var animals = DB.get('animals');
+  var breeding = DB.get('breeding');
+  var treatments = DB.get('treatments');
+  var kidding = DB.get('kidding');
+
+  var active = animals.filter(function(a){ return a.status === 'Active'; });
+  var does = animals.filter(function(a){ return a.sex === 'female' && ageMonths(a.birth) >= 12 && a.status === 'Active'; });
+  var bucks = animals.filter(function(a){ return a.sex === 'male' && a.status === 'Active'; });
+  var kids = animals.filter(function(a){ return ageMonths(a.birth) < 12 && a.status === 'Active'; });
+  var pregnant = breeding.filter(function(b){ return b.status === 'Confirmed'; });
+
+  document.getElementById('dash-stats').innerHTML =
+    '<div class="stat-card"><div class="stat-lbl">Total Animals</div><div class="stat-val">' + active.length + '</div></div>' +
+    '<div class="stat-card"><div class="stat-lbl">Does (F)</div><div class="stat-val g">' + does.length + '</div></div>' +
+    '<div class="stat-card"><div class="stat-lbl">Bucks (M)</div><div class="stat-val b">' + bucks.length + '</div></div>' +
+    '<div class="stat-card"><div class="stat-lbl">Kids</div><div class="stat-val a">' + kids.length + '</div></div>' +
+    '<div class="stat-card"><div class="stat-lbl">Pregnant</div><div class="stat-val g">' + pregnant.length + '</div></div>';
+
+  var h = new Date().getHours();
+  var greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('dash-greet').textContent = greet + ' — ' + new Date().toDateString();
+
+  var PROTO = {'Deworming Oral':{i:30,f:5},'Deworming Skin':{i:30,f:5},'Ticks Spray':{i:21,f:7},'Toltrazuril':{i:90,f:14}};
+  var attn = [];
+  kids.forEach(function(k) {
+    Object.keys(PROTO).forEach(function(type) {
+      var p = PROTO[type];
+      var ageD = ageDays(k.birth);
+      if (ageD < p.f) return;
+      var kt = treatments.filter(function(t){ return t.aid === k.id && t.type === type; }).sort(function(a,b){ return new Date(b.date)-new Date(a.date); });
+      var overdue = kt.length ? daysAgo(kt[0].date) - p.i : ageD - p.f;
+      if (overdue > 0) attn.push({tag:k.tag, name:k.name, reason:type+' overdue '+overdue+'d'});
+    });
+  });
+
+  var attnEl = document.getElementById('dash-attn');
+  if (!attn.length) {
+    attnEl.innerHTML = '<p style="color:var(--green);font-size:13px;padding:8px 0;">✅ All treatments up to date!</p>';
+  } else {
+    attnEl.innerHTML = attn.slice(0,6).map(function(i){
+      return '<div class="wrow"><span><b style="color:var(--green)">' + i.tag + '</b>' + (i.name ? ' · ' + i.name : '') + '</span><span class="overdue-r">⚠ ' + i.reason + '</span></div>';
+    }).join('');
+  }
+
+  var upcoming = breeding.filter(function(b){ return b.status === 'Confirmed' && b.expect; }).sort(function(a,b){ return new Date(a.expect)-new Date(b.expect); });
+  var ukEl = document.getElementById('dash-upcoming');
+  if (!upcoming.length) {
+    ukEl.innerHTML = '<p style="color:var(--muted);font-size:13px;padding:8px 0;">No confirmed pregnancies.</p>';
+  } else {
+    ukEl.innerHTML = upcoming.map(function(b){
+      var d = daysUntil(b.expect);
+      var cls = d <= 14 ? 'overdue-r' : 'overdue-g';
+      return '<div class="wrow"><span><b>' + b.doe + '</b> × ' + b.buck + '</span><span class="' + cls + '">' + (d >= 0 ? 'In ' + d + 'd' : Math.abs(d) + 'd overdue') + '</span></div>';
+    }).join('');
+  }
+
+  document.getElementById('dash-summary').innerHTML =
+    '<div class="wrow"><span>Active Animals</span><b>' + active.length + '</b></div>' +
+    '<div class="wrow"><span>Breeding Records</span><b>' + breeding.length + '</b></div>' +
+    '<div class="wrow"><span>Kidding Events</span><b>' + kidding.length + '</b></div>' +
+    '<div class="wrow"><span>Weight Records</span><b>' + DB.get('weights').length + '</b></div>' +
+    '<div class="wrow"><span>Treatment Records</span><b>' + treatments.length + '</b></div>';
+
+  var taEl = document.getElementById('dash-treat-alert');
+  if (!attn.length) {
+    taEl.innerHTML = '<p style="color:var(--green);font-size:13px;padding:8px 0;">✅ No overdue treatments</p>';
+  } else {
+    taEl.innerHTML = '<p style="color:var(--red);font-size:13px;font-weight:600;padding:4px 0;">⚠ ' + attn.length + ' treatment(s) overdue</p><button class="btn btn-s btn-sm" style="margin-top:6px;" onclick="nav(\'treatments\')">Go to Treatments →</button>';
+  }
+}
+
+// ===== ANIMALS =====
+var animalSexFilter = 'all';
+function setAnimalSex(sex, btn) {
+  animalSexFilter = sex;
+  document.querySelectorAll('#animal-sex-tabs .ftab').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  renderAnimals(document.getElementById('animal-search').value);
+}
+function renderAnimals(search) {
+  var q = (search || '').toLowerCase();
+  var animals = DB.get('animals').filter(function(a) {
+    var sexOk = animalSexFilter === 'all' || a.sex === animalSexFilter;
+    var sOk = !q || (a.tag || '').toLowerCase().includes(q) || (a.name || '').toLowerCase().includes(q);
+    return sexOk && sOk;
+  });
+  var html = '';
+  animals.forEach(function(a, i) {
+    var ageM = a.birth ? ageMonths(a.birth) : null;
+    var sexCls = a.sex === 'female' ? 'f' : 'm';
+    html += '<tr>' +
+      '<td><span class="tag-badge ' + sexCls + '">' + a.tag + '</span></td>' +
+      '<td><img src="' + photoFor(a,i) + '" style="width:38px;height:38px;border-radius:8px;object-fit:cover;" alt="' + a.tag + '"></td>' +
+      '<td>' + (a.name || '—') + '</td>' +
+      '<td>' + (a.sex === 'female' ? '♀ Female' : '♂ Male') + '</td>' +
+      '<td>' + (a.birth || '—') + '</td>' +
+      '<td>' + (ageM !== null ? ageM + 'm' : '—') + '</td>' +
+      '<td>' + (a.breed || '—') + '</td>' +
+      '<td><span class="badge ' + (a.status === 'Active' ? 'bg' : a.status === 'Sold' ? 'ba' : 'bgr') + '">' + (a.status || 'Active') + '</span></td>' +
+      '<td><button class="btn btn-d btn-sm" onclick="deleteAnimal(' + a.id + ')">Delete</button></td>' +
+      '</tr>';
+  });
+  document.getElementById('animals-body').innerHTML = html || '<tr><td colspan="9" class="empty-msg">No animals found.</td></tr>';
+}
+function deleteAnimal(id) {
+  if (!confirm('Delete this animal?')) return;
+  DB.set('animals', DB.get('animals').filter(function(a){ return a.id !== id; }));
+  renderAnimals('');
+}
+
+// ===== KIDS =====
+function renderKids() {
+  var animals = DB.get('animals');
+  var weights = DB.get('weights');
+  var kidding = DB.get('kidding');
+  var kids = animals.filter(function(a){ return ageMonths(a.birth) < 12 && a.status === 'Active'; });
+  var html = '';
+  kids.forEach(function(k) {
+    var kw = weights.filter(function(w){ return w.aid === k.id; }).sort(function(a,b){ return new Date(b.date)-new Date(a.date); });
+    var lastW = kw[0], prevW = kw[1];
+    var adg = '—';
+    if (lastW && prevW) {
+      var days = (new Date(lastW.date) - new Date(prevW.date)) / 86400000;
+      if (days > 0) adg = (((lastW.w - prevW.w) * 1000) / days).toFixed(0);
+    }
+    var mom = '—';
+    kidding.forEach(function(ev){
+      if (ev.kids && ev.kids.some(function(ki){ return ki.tag === k.tag; })) mom = ev.mother;
+    });
+    html += '<tr><td><span class="tag-badge ' + (k.sex==='female'?'f':'m') + '">' + k.tag + '</span></td><td>' + (k.name||'—') + '</td><td>' + (k.sex==='female'?'♀':'♂') + '</td><td>' + (k.birth||'—') + '</td><td>' + ageDays(k.birth) + 'd</td><td>' + mom + '</td><td>' + (lastW ? lastW.w + ' kg' : '—') + '</td><td>' + adg + '</td></tr>';
+  });
+  document.getElementById('kids-body').innerHTML = html || '<tr><td colspan="8" class="empty-msg">No kids (under 12 months) found.</td></tr>';
+}
+
+// ===== DOES =====
+function renderDoes() {
+  var animals = DB.get('animals');
+  var kidding = DB.get('kidding');
+  var breeding = DB.get('breeding');
+  var does = animals.filter(function(a){ return a.sex === 'female' && ageMonths(a.birth) >= 12 && a.status === 'Active'; });
+  var pregTags = breeding.filter(function(b){ return b.status === 'Confirmed'; }).map(function(b){ return b.doe; });
+
+  document.getElementById('does-stats').innerHTML =
+    '<div class="stat-card"><div class="stat-lbl">Active Does</div><div class="stat-val g">' + does.length + '</div></div>' +
+    '<div class="stat-card"><div class="stat-lbl">Pregnant</div><div class="stat-val g">' + pregTags.length + '</div></div>' +
+    '<div class="stat-card"><div class="stat-lbl">Open</div><div class="stat-val a">' + (does.length - pregTags.length) + '</div></div>';
+
+  var html = '';
+  does.forEach(function(doe) {
+    var events = kidding.filter(function(k){ return k.mother === doe.tag; }).sort(function(a,b){ return new Date(b.date)-new Date(a.date); });
+    var litters = events.length;
+    var alive = events.reduce(function(s,e){ return s + (e.kids ? e.kids.length : 0); }, 0);
+    var sb = events.reduce(function(s,e){ return s + (parseInt(e.sb) || 0); }, 0);
+    var lastDate = events[0] ? events[0].date : null;
+    var dAgo = daysAgo(lastDate);
+    var isPreg = pregTags.indexOf(doe.tag) >= 0;
+    html += '<tr><td><span class="tag-badge f">' + doe.tag + '</span> <span style="color:var(--muted);font-size:11px">' + (doe.name||'') + '</span></td>' +
+      '<td>' + litters + '</td><td>' + alive + '/' + sb + '</td>' +
+      '<td>' + (lastDate ? '<span class="' + (dAgo > 90 ? 'overdue-r' : dAgo > 60 ? 'overdue-a' : '') + '">' + lastDate + ' (' + dAgo + 'd ago)</span>' : '—') + '</td>' +
+      '<td><span class="badge ' + (isPreg ? 'bg' : 'bgr') + '">' + (isPreg ? 'Pregnant' : 'Open') + '</span></td></tr>';
+  });
+  document.getElementById('does-body').innerHTML = html || '<tr><td colspan="5" class="empty-msg">No mature does found.</td></tr>';
+}
+
+// ===== BREEDING =====
+var breedFilter = 'all';
+function setBreedFilter(f, btn) {
+  breedFilter = f;
+  document.querySelectorAll('#breed-filter-tabs .ftab').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  renderBreeding();
+}
+function renderBreeding() {
+  var records = DB.get('breeding');
+  if (breedFilter !== 'all') records = records.filter(function(b){ return b.status === breedFilter; });
+  var html = '';
+  records.forEach(function(b) {
+    var an = getAnimal(b.doe);
+    var bn = getAnimal(b.buck);
+    html += '<tr><td><span class="tag-badge f">' + b.doe + '</span> <span style="color:var(--muted);font-size:11px">' + (an.name||'') + '</span></td>' +
+      '<td><span class="tag-badge m">' + b.buck + '</span> <span style="color:var(--muted);font-size:11px">' + (bn.name||'') + '</span></td>' +
+      '<td>' + (b.serviceDate||'—') + '</td><td>' + (b.method||'Natural') + '</td>' +
+      '<td><span class="badge ' + (b.status==='Confirmed'?'bg':b.status==='Unconfirmed'?'ba':'br') + '">' + b.status + '</span></td>' +
+      '<td>' + (b.expect ? '<span style="color:var(--green);font-weight:600">' + b.expect + '</span>' : '—') + '</td>' +
+      '<td><button class="btn btn-d btn-sm" onclick="deleteBreed(' + b.id + ')">✕</button></td></tr>';
+  });
+  document.getElementById('breed-body').innerHTML = html || '<tr><td colspan="7" class="empty-msg">No breeding records.</td></tr>';
+  fillDatalists();
+}
+function deleteBreed(id) {
+  DB.set('breeding', DB.get('breeding').filter(function(b){ return b.id !== id; }));
+  renderBreeding();
+}
+
+// ===== KIDDING =====
+var kidRowN = 0;
+function renderKiddingPage() {
+  var events = DB.get('kidding').slice().sort(function(a,b){ return new Date(b.date)-new Date(a.date); });
+  var html = '';
+  events.forEach(function(e) {
+    var kidsStr = e.kids ? e.kids.map(function(k){ return k.tag + ' ' + (k.sex==='female'?'♀':'♂') + (k.bw?' '+k.bw+'kg':''); }).join(', ') : '—';
+    html += '<tr><td>' + e.date + '</td><td><b>' + e.mother + '</b> ' + (getAnimal(e.mother).name||'') + '</td><td>' + kidsStr + '</td><td>' + (e.sb||0) + '</td><td>' + (e.assist||'No') + '</td><td>' + (e.notes||'—') + '</td><td><button class="btn btn-d btn-sm" onclick="deleteKidding(' + e.id + ')">✕</button></td></tr>';
+  });
+  document.getElementById('kidding-body').innerHTML = html || '<tr><td colspan="7" class="empty-msg">No kidding events recorded.</td></tr>';
+  fillDatalists();
+}
+function deleteKidding(id) {
+  DB.set('kidding', DB.get('kidding').filter(function(e){ return e.id !== id; }));
+  renderKiddingPage();
+}
+function addKidRow() {
+  kidRowN++;
+  var n = kidRowN;
+  var autoTag = DB.nextTag('female');
+  var div = document.createElement('div');
+  div.id = 'kr-' + n;
+  div.style.cssText = 'border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;';
+  div.innerHTML = '<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">Kid ' + n + '</div>' +
+    '<div class="fgrid">' +
+    '<div><label class="lbl">Tag</label><input class="inp" id="kr-tag-' + n + '" value="' + autoTag + '" readonly style="background:var(--bg);font-weight:700;color:var(--green);"></div>' +
+    '<div><label class="lbl">Name</label><input class="inp" id="kr-name-' + n + '" placeholder="Optional"></div>' +
+    '<div><label class="lbl">Sex</label><div class="tgl-grp"><button type="button" class="tgl on" onclick="setKidSex(\'female\',this,' + n + ')">♀ F</button><button type="button" class="tgl" onclick="setKidSex(\'male\',this,' + n + ')">♂ M</button></div><input type="hidden" id="kr-sex-' + n + '" value="female"></div>' +
+    '<div><label class="lbl">Birth Weight (kg)</label><input type="number" step="0.1" class="inp" id="kr-bw-' + n + '" placeholder="e.g. 3.2"></div>' +
+    '</div>';
+  document.getElementById('kid-rows').appendChild(div);
+}
+function setKidSex(sex, btn, n) {
+  document.getElementById('kr-sex-' + n).value = sex;
+  btn.parentElement.querySelectorAll('.tgl').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  document.getElementById('kr-tag-' + n).value = DB.nextTag(sex);
+}
+
+// ===== WEIGHTS =====
+function renderWeights() {
+  var animals = DB.get('animals');
+  var weights = DB.get('weights');
+  var kids = animals.filter(function(a){ return ageMonths(a.birth) < 12 && a.status === 'Active'; });
+  document.getElementById('wt-count').textContent = kids.length + ' animals shown';
+  document.getElementById('wt-date').value = todayStr();
+  var html = '';
+  kids.forEach(function(k) {
+    var kw = weights.filter(function(w){ return w.aid === k.id; }).sort(function(a,b){ return new Date(b.date)-new Date(a.date); });
+    var last = kw[0];
+    html += '<tr><td><span class="tag-badge ' + (k.sex==='female'?'f':'m') + '">' + k.tag + '</span></td><td>' + (k.name||'—') + '</td><td>' + ageDays(k.birth) + 'd</td>' +
+      '<td>' + (last ? last.w + ' kg' : '—') + '</td>' +
+      '<td>' + (last ? last.date : '—') + '</td>' +
+      '<td><input type="number" step="0.1" min="0" class="inp" style="width:100px;" id="wt-' + k.id + '" placeholder="kg" oninput="prevGain(' + k.id + ',' + (last?last.w:0) + ',this.value)"></td>' +
+      '<td id="wg-' + k.id + '">—</td></tr>';
+  });
+  document.getElementById('weights-body').innerHTML = html || '<tr><td colspan="7" class="empty-msg">No kids to weigh.</td></tr>';
+}
+function prevGain(id, prev, val) {
+  var el = document.getElementById('wg-' + id);
+  if (!val || !prev) { el.textContent = '—'; return; }
+  var diff = parseFloat(val) - parseFloat(prev);
+  el.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(1) + ' kg';
+  el.style.color = diff >= 0 ? 'var(--green)' : 'var(--red)';
+}
+function saveWeights() {
+  var animals = DB.get('animals');
+  var weights = DB.get('weights');
+  var kids = animals.filter(function(a){ return ageMonths(a.birth) < 12 && a.status === 'Active'; });
+  var dateVal = document.getElementById('wt-date').value || todayStr();
+  var added = 0;
+  kids.forEach(function(k) {
+    var inp = document.getElementById('wt-' + k.id);
+    if (inp && inp.value) {
+      weights.push({id: Date.now() + k.id, aid: k.id, w: parseFloat(inp.value), date: dateVal});
+      added++;
+    }
+  });
+  DB.set('weights', weights);
+  if (added) { alert(added + ' weight(s) saved!'); renderWeights(); }
+  else alert('No weights entered.');
+}
+
+// ===== TREATMENTS =====
+var treatType = 'Deworming Oral';
+var PROTO = {
+  'Deworming Oral': {i:30, f:5, desc:'every 30d · first at 5d'},
+  'Deworming Skin': {i:30, f:5, desc:'every 30d · first at 5d'},
+  'Ticks Spray': {i:21, f:7, desc:'every 21d · first at 7d'},
+  'Toltrazuril': {i:90, f:14, desc:'every 90d · first at 14d'}
+};
+function setTreatType(type, btn) {
+  treatType = type;
+  document.querySelectorAll('#treat-type-tabs .ftab').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  renderTreatments();
+}
+function renderTreatments() {
+  var animals = DB.get('animals');
+  var treatments = DB.get('treatments');
+  var kids = animals.filter(function(a){ return ageMonths(a.birth) < 12 && a.status === 'Active'; });
+  var p = PROTO[treatType];
+  document.getElementById('treat-proto-info').textContent = treatType + ' — ' + p.desc;
+  var html = '<table><thead><tr><th style="width:36px;"><input type="checkbox" id="cb-all" onchange="toggleAllTreat(this)"></th><th>Tag</th><th>Name</th><th>Age</th><th>Last Treatment</th><th>Status</th></tr></thead><tbody>';
+  kids.forEach(function(k) {
+    var kt = treatments.filter(function(t){ return t.aid === k.id && t.type === treatType; }).sort(function(a,b){ return new Date(b.date)-new Date(a.date); });
+    var last = kt[0];
+    var ageD = ageDays(k.birth);
+    if (ageD < p.f) {
+      html += '<tr><td><input type="checkbox" disabled></td><td><span class="tag-badge ' + (k.sex==='female'?'f':'m') + '">' + k.tag + '</span></td><td>' + (k.name||'—') + '</td><td>' + ageD + 'd</td><td>' + (last?last.date:'—') + '</td><td><span class="badge bgr">Too young</span></td></tr>';
+      return;
+    }
+    var overdue = last ? daysAgo(last.date) - p.i : ageD - p.f;
+    var statusHtml = overdue > 0 ? '<span class="overdue-r">Overdue ' + overdue + 'd</span>' : '<span class="overdue-g">OK</span>';
+    html += '<tr><td><input type="checkbox" class="treat-cb" data-id="' + k.id + '" ' + (overdue > 0 ? 'checked' : '') + '></td><td><span class="tag-badge ' + (k.sex==='female'?'f':'m') + '">' + k.tag + '</span></td><td>' + (k.name||'—') + '</td><td>' + ageD + 'd</td><td>' + (last?last.date:'—') + '</td><td>' + statusHtml + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById('treat-list').innerHTML = html;
+}
+function selectAllTreat() {
+  document.querySelectorAll('.treat-cb').forEach(function(cb){ cb.checked = true; });
+}
+function toggleAllTreat(cb) {
+  document.querySelectorAll('.treat-cb').forEach(function(c){ c.checked = cb.checked; });
+}
+function saveTreatments() {
+  var checked = Array.from(document.querySelectorAll('.treat-cb:checked')).map(function(cb){ return parseInt(cb.getAttribute('data-id')); });
+  if (!checked.length) { alert('No animals selected.'); return; }
+  var treatments = DB.get('treatments');
+  var dateVal = todayStr();
+  checked.forEach(function(id) {
+    treatments.push({id: Date.now() + id + Math.random(), aid: id, type: treatType, date: dateVal});
+  });
+  DB.set('treatments', treatments);
+  alert(checked.length + ' treatment(s) saved for ' + dateVal);
+  renderTreatments();
+}
+
+// ===== GALLERY =====
+function renderGallery() {
+  var animals = DB.get('animals').filter(function(a){ return a.status === 'Active'; });
+  var html = '';
+  animals.forEach(function(a, i) {
+    var pic = photoFor(a, i);
+    html += '<div class="gcard"><img src="' + pic + '" alt="' + (a.name||a.tag) + '" loading="lazy"><div class="gcard-body"><div class="gcard-tag" style="color:' + (a.sex==='female'?'var(--green)':'var(--blue)') + '">' + a.tag + ' ' + (a.sex==='female'?'♀':'♂') + '</div><div class="gcard-name">' + (a.name||'Unnamed') + '</div><div style="font-size:11px;color:var(--muted);margin-top:3px;">' + (a.breed||'') + (a.birth?' · '+ageMonths(a.birth)+'m':'') + '</div></div></div>';
+  });
+  document.getElementById('gallery-grid').innerHTML = html || '<div class="empty-msg">No animals yet. Add some in Animals tab.</div>';
+}
+
+// ===== MODALS =====
+function buildPhotoPicker(containerId, hiddenId, defaultIdx) {
+  var el = document.getElementById(containerId);
+  el.innerHTML = GOAT_PICS.map(function(p, i) {
+    return '<img src="' + p + '" class="' + (i === defaultIdx ? 'sel' : '') + '" onclick="pickPhoto(this,\'' + hiddenId + '\',\'' + p + '\')">';
+  }).join('');
+  document.getElementById(hiddenId).value = GOAT_PICS[defaultIdx];
+}
+function pickPhoto(img, hiddenId, url) {
+  img.parentElement.querySelectorAll('img').forEach(function(i){ i.classList.remove('sel'); });
+  img.classList.add('sel');
+  document.getElementById(hiddenId).value = url;
+}
+
+function openModal(id) {
+  closeModals();
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('open');
+  if (id === 'm-animal') {
+    document.getElementById('a-sex').value = 'female';
+    document.getElementById('a-tag').value = DB.nextTag('female');
+    document.getElementById('a-name').value = '';
+    document.getElementById('a-birth').value = '';
+    document.getElementById('a-breed').value = '';
+    document.getElementById('a-status').value = 'Active';
+    document.querySelectorAll('#m-animal .tgl').forEach(function(b){ b.classList.remove('on'); });
+    document.querySelector('#m-animal .tgl').classList.add('on');
+    buildPhotoPicker('a-photo-pick', 'a-photo', 0);
+  }
+  if (id === 'm-breeding') {
+    document.getElementById('b-date').value = todayStr();
+    document.getElementById('b-doe').value = '';
+    document.getElementById('b-buck').value = '';
+    document.getElementById('b-status').value = 'Unconfirmed';
+    document.getElementById('b-ultra').value = '';
+    document.getElementById('b-expect').value = '';
+    fillDatalists();
+  }
+  if (id === 'm-kidding') {
+    document.getElementById('k-date').value = todayStr();
+    document.getElementById('k-mom').value = '';
+    document.getElementById('k-sb').value = '0';
+    document.getElementById('k-notes').value = '';
+    document.getElementById('kid-rows').innerHTML = '';
+    kidRowN = 0;
+    addKidRow();
+    fillDatalists();
+  }
+}
+function closeModals() {
+  document.querySelectorAll('.modal-bg').forEach(function(m){ m.classList.remove('open'); });
+}
+function bgClose(e, id) {
+  if (e.target === document.getElementById(id)) closeModals();
+}
+
+function setASex(sex, btn) {
+  document.getElementById('a-sex').value = sex;
+  btn.parentElement.querySelectorAll('.tgl').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  document.getElementById('a-tag').value = DB.nextTag(sex);
+}
+
+function saveAnimal() {
+  var tag = (document.getElementById('a-tag').value || '').trim().toUpperCase();
+  if (!tag) { alert('Tag is required!'); return; }
+  var animals = DB.get('animals');
+  if (animals.find(function(a){ return a.tag === tag; })) { alert('Tag ' + tag + ' already exists!'); return; }
+  animals.push({
+    id: Date.now(),
+    tag: tag,
+    name: (document.getElementById('a-name').value || '').trim(),
+    sex: document.getElementById('a-sex').value,
+    birth: document.getElementById('a-birth').value,
+    breed: (document.getElementById('a-breed').value || '').trim(),
+    status: document.getElementById('a-status').value,
+    photo: document.getElementById('a-photo').value || GOAT_PICS[0]
+  });
+  DB.set('animals', animals);
+  closeModals();
+  renderAnimals('');
+  alert('Animal ' + tag + ' added!');
+}
+
+function saveBreeding() {
+  var doe = (document.getElementById('b-doe').value || '').trim().toUpperCase();
+  var buck = (document.getElementById('b-buck').value || '').trim().toUpperCase();
+  if (!doe || !buck) { alert('Doe and Buck tags are required!'); return; }
+  var records = DB.get('breeding');
+  records.push({
+    id: Date.now(),
+    doe: doe, buck: buck,
+    serviceDate: document.getElementById('b-date').value,
+    method: document.getElementById('b-method').value,
+    status: document.getElementById('b-status').value,
+    ultra: document.getElementById('b-ultra').value,
+    expect: document.getElementById('b-expect').value
+  });
+  DB.set('breeding', records);
+  closeModals();
+  renderBreeding();
+}
+
+function saveKidding() {
+  var mom = (document.getElementById('k-mom').value || '').trim().toUpperCase();
+  var date = document.getElementById('k-date').value;
+  if (!mom || !date) { alert('Mother and date are required!'); return; }
+  var kidsArr = [];
+  for (var i = 1; i <= kidRowN; i++) {
+    var tagEl = document.getElementById('kr-tag-' + i);
+    if (!tagEl) continue;
+    var tag = tagEl.value.trim().toUpperCase();
+    if (!tag) continue;
+    kidsArr.push({
+      tag: tag,
+      name: (document.getElementById('kr-name-' + i).value || '').trim(),
+      sex: document.getElementById('kr-sex-' + i).value,
+      bw: parseFloat(document.getElementById('kr-bw-' + i).value) || null
+    });
+  }
+  var animals = DB.get('animals');
+  kidsArr.forEach(function(k, idx) {
+    if (!animals.find(function(a){ return a.tag === k.tag; })) {
+      animals.push({id: Date.now() + Math.random(), tag: k.tag, name: k.name, sex: k.sex, birth: date, breed: '', status: 'Active', photo: GOAT_PICS[(animals.length + idx) % GOAT_PICS.length]});
+    }
+  });
+  DB.set('animals', animals);
+
+  var events = DB.get('kidding');
+  events.push({id: Date.now(), mother: mom, date: date, sb: parseInt(document.getElementById('k-sb').value)||0, assist: document.getElementById('k-assist').value, notes: document.getElementById('k-notes').value, kids: kidsArr});
+  DB.set('kidding', events);
+  closeModals();
+  renderKiddingPage();
+  alert('Kidding saved! ' + kidsArr.length + ' kid(s) registered.');
+}
+
+function fillDatalists() {
+  var animals = DB.get('animals');
+  var does = animals.filter(function(a){ return a.sex === 'female'; });
+  var bucks = animals.filter(function(a){ return a.sex === 'male'; });
+  ['dl-does','dl-does2'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = does.map(function(d){ return '<option value="' + d.tag + '">' + d.tag + (d.name ? ' — ' + d.name : '') + '</option>'; }).join('');
+  });
+  var bl = document.getElementById('dl-bucks');
+  if (bl) bl.innerHTML = bucks.map(function(b){ return '<option value="' + b.tag + '">' + b.tag + (b.name ? ' — ' + b.name : '') + '</option>'; }).join('');
+}
+
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModals(); });
+</script>
+</body>
+</html>
